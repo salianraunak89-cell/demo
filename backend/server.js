@@ -88,7 +88,9 @@ app.post('/api/analyze', upload.array('files', 100), async (req, res) => {
       analysisResults,
       cicdPatterns,
       metrics,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      securityReport: analysisResults.securityReport,
+      bestPracticesReport: analysisResults.bestPracticesReport
     });
 
     // Clean up uploaded files
@@ -98,6 +100,77 @@ app.post('/api/analyze', upload.array('files', 100), async (req, res) => {
   } catch (error) {
     console.error('Analysis error:', error);
     res.status(500).json({ error: 'Analysis failed', details: error.message });
+  }
+});
+
+// Get detailed security report
+app.get('/api/security/report/:projectId', async (req, res) => {
+  try {
+    // In a real application, you would fetch from database
+    // For now, return a sample security report structure
+    res.json({
+      projectId: req.params.projectId,
+      timestamp: new Date().toISOString(),
+      summary: {
+        totalVulnerabilities: 0,
+        criticalIssues: 0,
+        highSeverity: 0,
+        mediumSeverity: 0,
+        lowSeverity: 0,
+        securityScore: 85
+      },
+      categories: [
+        'SQL Injection',
+        'Cross-Site Scripting (XSS)',
+        'Authentication Issues',
+        'Insecure Cryptography',
+        'Command Injection'
+      ],
+      recommendations: [
+        'Implement input validation for all user inputs',
+        'Use parameterized queries to prevent SQL injection',
+        'Enable HTTPS for all communications',
+        'Implement proper session management'
+      ]
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch security report' });
+  }
+});
+
+// Get best practices report
+app.get('/api/best-practices/report/:projectId', async (req, res) => {
+  try {
+    res.json({
+      projectId: req.params.projectId,
+      timestamp: new Date().toISOString(),
+      summary: {
+        overallScore: 78,
+        totalViolations: 25,
+        categories: {
+          codeQuality: 82,
+          documentation: 65,
+          testing: 90,
+          errorHandling: 75,
+          performance: 80,
+          security: 85
+        }
+      },
+      topIssues: [
+        'Insufficient documentation coverage',
+        'Missing error handling in some functions',
+        'Long methods detected',
+        'Magic numbers usage'
+      ],
+      recommendations: [
+        'Add comprehensive documentation',
+        'Implement error handling throughout',
+        'Refactor long methods into smaller functions',
+        'Replace magic numbers with named constants'
+      ]
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch best practices report' });
   }
 });
 
@@ -134,6 +207,16 @@ app.get('/api/metrics/explanation', (req, res) => {
         name: 'Financial Feasibility',
         description: 'Assesses cost-effectiveness, ROI potential, and budget requirements',
         factors: ['Development cost', 'Infrastructure cost', 'Maintenance cost', 'ROI projection']
+      },
+      {
+        name: 'Security Score',
+        description: 'Evaluates security vulnerabilities, compliance, and secure coding practices',
+        factors: ['Vulnerability assessment', 'Authentication security', 'Data protection', 'Secure communication']
+      },
+      {
+        name: 'Best Practices Score',
+        description: 'Assesses adherence to coding standards, documentation, and development best practices',
+        factors: ['Code quality', 'Documentation coverage', 'Testing practices', 'Error handling']
       }
     ]
   });

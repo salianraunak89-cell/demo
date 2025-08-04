@@ -1,8 +1,14 @@
 const fs = require('fs-extra');
 const path = require('path');
+const SecurityAnalyzer = require('./securityAnalyzer');
+const BestPracticesAnalyzer = require('./bestPracticesAnalyzer');
 
 class CodeAnalyzer {
   constructor() {
+    // Initialize sub-analyzers
+    this.securityAnalyzer = new SecurityAnalyzer();
+    this.bestPracticesAnalyzer = new BestPracticesAnalyzer();
+    
     // Language detection patterns
     this.languagePatterns = {
       javascript: ['.js', '.jsx', '.ts', '.tsx', '.vue'],
@@ -71,7 +77,17 @@ class CodeAnalyzer {
         languages: {},
         frameworks: [],
         technologies: [],
-        patterns: {}
+        patterns: {},
+        securitySummary: {
+          totalVulnerabilities: 0,
+          criticalIssues: 0,
+          averageSecurityScore: 0
+        },
+        bestPracticesSummary: {
+          overallScore: 0,
+          totalViolations: 0,
+          recommendations: []
+        }
       },
       files: [],
       metrics: {
@@ -79,8 +95,11 @@ class CodeAnalyzer {
         testCoverage: 0,
         documentation: 0,
         modernization: 0,
-        security: 0
-      }
+        security: 0,
+        bestPractices: 0
+      },
+      securityReport: null,
+      bestPracticesReport: null
     };
 
     for (const file of files) {
@@ -99,6 +118,30 @@ class CodeAnalyzer {
         });
       }
     }
+
+    // Run comprehensive security analysis
+    const securityResults = [];
+    for (const file of files) {
+      try {
+        const content = await fs.readFile(file.path, 'utf-8');
+        const language = this.detectLanguage(path.extname(file.originalname).toLowerCase(), content);
+        const securityAnalysis = await this.securityAnalyzer.analyzeFile(file.path, content, language);
+        securityResults.push(securityAnalysis);
+      } catch (error) {
+        console.error(`Security analysis error for ${file.originalname}:`, error);
+      }
+    }
+
+    // Run best practices analysis
+    const bestPracticesResults = await this.bestPracticesAnalyzer.analyzeFiles(files);
+
+    // Generate comprehensive reports
+    results.securityReport = await this.securityAnalyzer.generateSecurityReport(securityResults);
+    results.bestPracticesReport = bestPracticesResults;
+
+    // Update summary with security and best practices data
+    this.updateSecuritySummary(results.summary, results.securityReport);
+    this.updateBestPracticesSummary(results.summary, results.bestPracticesReport);
 
     // Calculate overall metrics
     this.calculateOverallMetrics(results);
@@ -122,7 +165,9 @@ class CodeAnalyzer {
       patterns: this.detectPatterns(content, language),
       quality: this.analyzeCodeQuality(content, language),
       security: this.analyzeSecurity(content, language),
-      complexity: this.analyzeComplexity(content, language)
+      complexity: this.analyzeComplexity(content, language),
+      securityFindings: null,
+      bestPracticesFindings: null
     };
 
     return analysis;
@@ -373,6 +418,32 @@ class CodeAnalyzer {
     ).length;
     
     results.metrics.modernization = Math.min((modernFrameworks * 15) + (cloudTech * 10) + 30, 100);
+
+    // Calculate best practices score
+    if (results.bestPracticesReport) {
+      results.metrics.bestPractices = results.bestPracticesReport.summary.overallScore || 0;
+    }
+
+    // Update security metrics
+    if (results.securityReport) {
+      results.metrics.security = results.securityReport.summary.averageScore || 0;
+    }
+  }
+
+  updateSecuritySummary(summary, securityReport) {
+    if (!securityReport) return;
+    
+    summary.securitySummary.totalVulnerabilities = securityReport.summary.totalVulnerabilities;
+    summary.securitySummary.criticalIssues = securityReport.severityBreakdown.critical;
+    summary.securitySummary.averageSecurityScore = securityReport.summary.averageScore;
+  }
+
+  updateBestPracticesSummary(summary, bestPracticesReport) {
+    if (!bestPracticesReport) return;
+    
+    summary.bestPracticesSummary.overallScore = bestPracticesReport.summary.overallScore;
+    summary.bestPracticesSummary.totalViolations = bestPracticesReport.violations.length;
+    summary.bestPracticesSummary.recommendations = bestPracticesReport.recommendations.slice(0, 5);
   }
 }
 

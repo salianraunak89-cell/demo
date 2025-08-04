@@ -21,7 +21,18 @@
     "dotenv": "^16.0.3",
     "compression": "^1.7.4",
     "helmet": "^6.1.5",
-    "rate-limiter-flexible": "^2.4.1"
+    "rate-limiter-flexible": "^2.4.1",
+    "eslint": "^8.45.0",
+    "semver": "^7.5.4",
+    "crypto": "^1.0.1",
+    "validator": "^13.9.0",
+    "safe-regex": "^2.1.1",
+    "retire": "^4.0.3",
+    "node-sql-parser": "^4.9.0",
+    "js-yaml": "^4.1.0",
+    "dockerfile-ast": "^0.4.3",
+    "bandit": "^2.0.0",
+    "njsscan": "^0.3.6"
   },
   "devDependencies": {
     "nodemon": "^2.0.22",

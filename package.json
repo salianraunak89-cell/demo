@@ -9,11 +9,20 @@
     "frontend": "cd frontend && npm start",
     "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
     "build": "cd frontend && npm run build",
-    "start": "cd backend && npm start"
+    "start": "cd backend && npm start",
+    "scan": "node cli.js scan",
+    "tools": "node cli.js tools"
+  },
+  "bin": {
+    "devops-scanner": "./cli.js"
   },
   "keywords": ["devops", "ci-cd", "code-analysis", "metrics", "scanner"],
   "author": "DevOps Excellence Team",
   "license": "MIT",
+  "dependencies": {
+    "glob": "^8.1.0",
+    "yargs": "^17.7.2"
+  },
   "devDependencies": {
     "concurrently": "^7.6.0"
   }
